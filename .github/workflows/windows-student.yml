@@ -1,0 +1,65 @@
+
+name: Build Windows Student App
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "windows-student/**"
+      - ".github/workflows/windows-student.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        shell: pwsh
+        working-directory: windows-student
+        run: |
+          python -m pip install --upgrade pip
+          if (Test-Path requirements.txt) {
+            pip install -r requirements.txt
+          }
+          pip install pyinstaller
+
+      - name: Build Windows application
+        shell: pwsh
+        working-directory: windows-student
+        run: |
+          pyinstaller `
+            --noconfirm `
+            --clean `
+            --windowed `
+            --onedir `
+            --name AlzahraStudent `
+            student_app.py
+
+      - name: Package application
+        shell: pwsh
+        run: |
+          Compress-Archive `
+            -Path "windows-student/dist/AlzahraStudent/*" `
+            -DestinationPath "AlzahraStudent-Windows.zip" `
+            -Force
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: AlzahraStudent-Windows
+          path: AlzahraStudent-Windows.zip
+          retention-days: 14
