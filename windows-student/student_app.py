@@ -8,7 +8,7 @@ from tkinter import ttk, messagebox
 import requests
 
 APP_TITLE = "همراه دانشجو - دانشگاه الزهرا"
-DEFAULT_SERVER = "https://YOUR-WINDOWS-SERVER-DOMAIN"
+DEFAULT_SERVER = https://1011.gerdoo.app"
 APP_DIR = Path(os.getenv("APPDATA", str(Path.home()))) / "AlzahraStudent"
 CONFIG = APP_DIR / "student.json"
 OUTBOX = APP_DIR / "outbox.json"
